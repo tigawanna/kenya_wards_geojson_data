@@ -1,6 +1,6 @@
-import { getSubCounty, wards } from "../insert_wards.js";
-import { kenyaWards } from "../lib/schema.js";
-import { db } from "./client.js";
+import { kenyaWards } from "../../lib/schema.js";
+import { getSubCounty, wards } from "../../utils/insert_wards.js";
+import { db } from "../client.js";
 
 export async function insertWards() {
   const wardsWithSubCounties = wards.map((ward) => {
@@ -22,10 +22,9 @@ export async function insertWards() {
     };
   });
 
-  const fewRecords = wardsWithSubCounties.slice(0, 1);
-  console.log("\n ====fewRecords ====", fewRecords, "\n\n ===============");
 
- await db.insert(kenyaWards).values(fewRecords);
+
+ await db.insert(kenyaWards).values(wardsWithSubCounties);
 }
 
 insertWards()
