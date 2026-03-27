@@ -50,6 +50,6 @@
       "drizzle-orm/*": ["./node_modules/drizzle-orm/*"]
     }
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "pglite.drizzle.config.ts", "pg.drizzle.config.ts"],
   "exclude": ["node_modules"]
 }
