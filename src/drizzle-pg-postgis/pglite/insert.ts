@@ -17,10 +17,23 @@ export async function insertWards() {
       id: parseInt(ward.id, 10),
       countyCode: ward.countyCode ? ward.countyCode : -1,
       constituencyCode: ward.constituencyCode ? ward.constituencyCode : -1,
-      subCounty: subCounty || "Unknown",
+        subCounty: subCounty || "Unknown",
       geometry: JSON.stringify(geometry),
     };
   });
 
-  await db.insert(kenyaWards).values(wardsWithSubCounties);
+  const fewRecords = wardsWithSubCounties.slice(0, 1);
+  console.log("\n ====fewRecords ====", fewRecords, "\n\n ===============");
+
+ await db.insert(kenyaWards).values(fewRecords);
 }
+
+insertWards()
+  .then(() => {
+    console.log("Wards inserted successfully");
+    process.exit(0);
+  })
+  .catch((error) => {
+    console.error("Error inserting wards:", error);
+    process.exit(1);
+  });
