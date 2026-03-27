@@ -1,7 +1,6 @@
-import { postgis } from "@electric-sql/pglite-postgis";
 import { PGlite } from "@electric-sql/pglite";
+import { postgis } from "@electric-sql/pglite-postgis";
 import { drizzle } from "drizzle-orm/pglite";
-import { kenyaWards } from "../lib/schema.js";
 
 
 export const pgliteClient = new PGlite({

@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: sha256-UCcICD+DsxP4oMOFhVmCjNglZ5SzQOfqOTM11q7hGnY=
+
 importers:
 
   .:
@@ -28,7 +30,7 @@ importers:
         version: 0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
       drizzle-query-logger:
         specifier: ^1.1.0
-        version: 1.1.0(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2)
+        version: 1.1.0(@electric-sql/pglite@0.4.2)(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2)
       zod:
         specifier: ^4.1.11
         version: 4.1.11
@@ -804,8 +806,12 @@ packages:
   drizzle-query-logger@1.1.0:
     resolution: {integrity: sha512-Wy9ocjHmYXItXg/CB9i95eRj9Wbw42QTmUI8OjBBh6JkGg0b0UI86HSZwTDYdZq4mwIVHeO8BBRXrh6FCGYZoA==}
     peerDependencies:
+      '@electric-sql/pglite': '>=0.2.0'
       drizzle-orm: ^0.44.3
       typescript: ^5
+    peerDependenciesMeta:
+      '@electric-sql/pglite':
+        optional: true
 
   eastasianwidth@0.2.0:
     resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
@@ -1859,11 +1865,13 @@ snapshots:
       '@types/better-sqlite3': 7.6.13
       better-sqlite3: 12.2.0
 
-  drizzle-query-logger@1.1.0(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2):
+  drizzle-query-logger@1.1.0(@electric-sql/pglite@0.4.2)(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2):
     dependencies:
       '@sqltools/formatter': 1.2.5
       drizzle-orm: 0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
       typescript: 5.9.2
+    optionalDependencies:
+      '@electric-sql/pglite': 0.4.2
 
   eastasianwidth@0.2.0: {}
 
