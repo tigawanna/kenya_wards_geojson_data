@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 import { z } from "zod";
+import { setupLog } from "@/sqlite-spatialite/lib/setup-log.js";
 
 // Zod schema for ward update data
 export const WardUpdateDataSchema = z.object({
@@ -49,7 +50,7 @@ export async function createWardUpdatesTable(db: Database.Database) {
       );
     `);
 
-    console.log("✅ kenya_ward_updates table created successfully.");
+    setupLog("✅ kenya_ward_updates table created successfully.");
 
     // Create indexes for better query performance
     db.exec(`
@@ -57,7 +58,7 @@ export async function createWardUpdatesTable(db: Database.Database) {
       CREATE INDEX IF NOT EXISTS idx_kenya_ward_updates_created_at ON kenya_ward_updates(created_at);
     `);
 
-    console.log("✅ Ward updates indexes created successfully.");
+    setupLog("✅ Ward updates indexes created successfully.");
 
     // Create trigger to automatically update updated_at
     db.exec(`
@@ -69,7 +70,7 @@ export async function createWardUpdatesTable(db: Database.Database) {
       END;
     `);
 
-    console.log("✅ Ward updates timestamp trigger created successfully.");
+    setupLog("✅ Ward updates timestamp trigger created successfully.");
 
   } catch (error) {
     console.error("💥 Error creating ward updates table:", error);

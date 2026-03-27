@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
 import { initDb } from "../lib/client.js";
+import { setupLog } from "../lib/setup-log.js";
 
 /**
  * Script to create triggers for the kenya_wards table
@@ -8,14 +9,14 @@ import { initDb } from "../lib/client.js";
  */
 
 export async function createTriggers(db: Database.Database) {
-  console.log("Creating triggers for kenya_wards table...");
+  setupLog("Creating triggers for kenya_wards table...");
 
   try {
     // Enable foreign keys
     db.pragma("foreign_keys = ON");
 
     // Create triggers
-    console.log("Creating INSERT trigger...");
+    setupLog("Creating INSERT trigger...");
     db.prepare(
       `
       CREATE TRIGGER IF NOT EXISTS ward_insert_trigger
@@ -54,7 +55,7 @@ export async function createTriggers(db: Database.Database) {
     `
     ).run();
 
-    console.log("Creating UPDATE trigger...");
+    setupLog("Creating UPDATE trigger...");
     db.prepare(
       `
       CREATE TRIGGER IF NOT EXISTS ward_update_trigger
@@ -107,7 +108,7 @@ export async function createTriggers(db: Database.Database) {
     `
     ).run();
 
-    console.log("Creating DELETE trigger...");
+    setupLog("Creating DELETE trigger...");
     db.prepare(
       `
       CREATE TRIGGER IF NOT EXISTS ward_delete_trigger
@@ -146,7 +147,7 @@ export async function createTriggers(db: Database.Database) {
     `
     ).run();
 
-    console.log("✓ All triggers created successfully!");
+    setupLog("✓ All triggers created successfully!");
 
     // Verify triggers exist
     const triggers = db
@@ -158,9 +159,9 @@ export async function createTriggers(db: Database.Database) {
       )
       .all();
 
-    console.log("Triggers in database:");
+    setupLog("Triggers in database:");
     triggers.forEach((trigger: any) => {
-      console.log(`  - ${trigger.name}`);
+      setupLog(`  - ${trigger.name}`);
     });
   } catch (error) {
     console.error("Error creating triggers:", error);
@@ -173,7 +174,7 @@ export async function createTriggers(db: Database.Database) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   (async () => {
     const { db } = initDb();
-    console.log("=== manually running create triggres == ");
+    setupLog("=== manually running create triggres == ");
     try {
       await createTriggers(db);
     } catch (error) {
