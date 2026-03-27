@@ -50,6 +50,6 @@
       "drizzle-orm/*": ["./node_modules/drizzle-orm/*"]
     }
   },
-  "include": ["src","tests"],
+  "include": ["src", "tests"],
   "exclude": ["node_modules"]
 }
