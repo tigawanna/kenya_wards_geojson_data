@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeAll } from "vitest";
-import { initDb } from "@/sqlite-spatialite/lib/client.js";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { initDb, isSpatialiteAvailable } from "@/sqlite-spatialite/lib/client.js";
 import {
   findWardByCode,
   findWardById,
@@ -11,12 +11,16 @@ import { TEST_DB_PATH } from "@tests/constants.js";
 
 
 
-describe("SQLite Spatialite Ward Selection Queries", () => {
-  let db: any;
+describe.skipIf(!isSpatialiteAvailable())("SQLite Spatialite Ward Selection Queries", () => {
+  let db: { close: () => void } | undefined;
 
-  beforeAll(async () => {
-    const dbResult = await initDb(TEST_DB_PATH);
+  beforeAll(() => {
+    const dbResult = initDb(TEST_DB_PATH);
     db = dbResult.db;
+  });
+
+  afterAll(() => {
+    db?.close();
   });
 
   describe("findWardById", () => {

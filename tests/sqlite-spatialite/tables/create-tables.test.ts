@@ -1,21 +1,18 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { initDb } from "@/sqlite-spatialite/lib/client.js";
-import { setupDb } from "@/sqlite-spatialite/init_sqlite_db.js";
+import { initDb, isSpatialiteAvailable } from "@/sqlite-spatialite/lib/client.js";
 import Database from "better-sqlite3";
 import { TEST_DB_PATH } from "@tests/constants.js";
 
-describe("Database Tables and Schema", { sequential: true }, () => {
-  let db: Database.Database;
+describe.skipIf(!isSpatialiteAvailable())("Database Tables and Schema", { sequential: true }, () => {
+  let db: Database.Database | undefined;
 
-  beforeAll(async () => {
-    const { db: testDb } = initDb(TEST_DB_PATH, true);
-    await setupDb(testDb);
+  beforeAll(() => {
     const dbResult = initDb(TEST_DB_PATH);
     db = dbResult.db;
   });
 
   afterAll(() => {
-    db.close();
+    db?.close();
   });
 
   it("should have all required tables", () => {
