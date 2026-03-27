@@ -17,6 +17,7 @@ export default defineConfig({
       "@tests": path.resolve(__dirname, "./tests"),
     },
     setupFiles: [],
+    globalSetup: ["./tests/sqlite-global-setup.ts"],
     testTimeout: 10000,
     fileParallelism:false
   },

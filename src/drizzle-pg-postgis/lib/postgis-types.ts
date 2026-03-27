@@ -10,15 +10,6 @@
 
 import { customType } from "drizzle-orm/pg-core";
 
-// MultiPolygon type for complex boundaries (e.g., Kenya wards with islands)
-export const multiPolygon = customType<{
-  data: string; // GeoJSON string or raw coordinates
-}>({
-  dataType() {
-    return "geometry(MultiPolygon, 4326)";
-  },
-});
-
 // Polygon type for simple boundaries
 export const polygon = customType<{
   data: string; // GeoJSON string or raw coordinates

@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { setupLog } from "@/sqlite-spatialite/lib/setup-log.js";
 
 export async function createWardEventsTable(db: Database.Database) {
 
@@ -23,7 +24,7 @@ export async function createWardEventsTable(db: Database.Database) {
       );
     `);
 
-    console.log("\n✅ kenya_ward_events table created successfully.");
+    setupLog("\n✅ kenya_ward_events table created successfully.");
 
     // Create indexes for better query performance
     db.exec(`
@@ -33,7 +34,7 @@ export async function createWardEventsTable(db: Database.Database) {
       CREATE INDEX IF NOT EXISTS idx_ward_events_event_type ON kenya_ward_events(event_type);
     `);
 
-    console.log("\n✅ Indexes created successfully.");
+    setupLog("\n✅ Indexes created successfully.");
 
     // Create trigger to automatically update updated_at
     db.exec(`
@@ -45,7 +46,7 @@ export async function createWardEventsTable(db: Database.Database) {
       END;
     `);
 
-    console.log("\n✅ Update timestamp trigger created successfully.");
+    setupLog("\n✅ Update timestamp trigger created successfully.");
   } catch (error) {
     console.error("\n💥 Error creating ward events table:", error);
     throw error;

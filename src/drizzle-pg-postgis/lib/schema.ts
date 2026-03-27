@@ -1,8 +1,13 @@
+import { customType } from "drizzle-orm/pg-core";
 import { serial, varchar } from "drizzle-orm/pg-core";
 import { pgTable, text, integer } from "drizzle-orm/pg-core";
 import { index } from "drizzle-orm/pg-core";
-import { multiPolygon } from "./postgis-types.js";
-// Custom PostGIS types (workaround for Drizzle geometry bug)
+
+const multiPolygon = customType<{ data: string }>({
+  dataType() {
+    return "geometry(MultiPolygon, 4326)";
+  },
+});
 
 export const kenyaWards = pgTable(
   "kenya_wards",

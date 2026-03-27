@@ -3,6 +3,7 @@ import { initDb } from "@/sqlite-spatialite/lib/client.js";
 import { readFileSync } from "fs";
 import { join } from "path";
 import type Database from "better-sqlite3";
+import { setupLog } from "@/sqlite-spatialite/lib/setup-log.js";
 
 function createCountryTable(db: BetterSqliteType): void {
   db.exec(`DROP TABLE IF EXISTS country`);
@@ -21,7 +22,7 @@ function createCountryTable(db: BetterSqliteType): void {
 
   try {
     db.exec("SELECT AddGeometryColumn('country', 'geom', 4326, 'MULTIPOLYGON', 'XY');");
-    console.log("✅ Country geometry column added.");
+    setupLog("✅ Country geometry column added.");
   } catch (e: any) {
     if (!e.message.includes("already exists")) {
       throw e;
@@ -30,7 +31,7 @@ function createCountryTable(db: BetterSqliteType): void {
 
   try {
     db.exec(`SELECT CreateSpatialIndex('country', 'geom');`);
-    console.log("✅ Country spatial index created.");
+    setupLog("✅ Country spatial index created.");
   } catch (e: any) {
     if (!e.message.includes("already defined")) {
       throw e;
@@ -61,9 +62,9 @@ function insertCountryData(db: BetterSqliteType): void {
     }
   });
 
-  console.log(`⏳ Inserting ${geojsonData.features.length} country features...`);
+  setupLog(`⏳ Inserting ${geojsonData.features.length} country features...`);
   transaction(geojsonData.features);
-  console.log(`✅ Inserted ${geojsonData.features.length} country features.`);
+  setupLog(`✅ Inserted ${geojsonData.features.length} country features.`);
 }
 
 export async function createAndInsertCountry(db:Database.Database) {
@@ -79,14 +80,14 @@ export async function createAndInsertCountry(db:Database.Database) {
     if (count.count === 0) {
       insertCountryData(db);
     } else {
-      console.log(`ℹ️ Country data already exists (${count.count} records).`);
+      setupLog(`ℹ️ Country data already exists (${count.count} records).`);
     }
   } catch (error) {
     console.error("💥 Error:", error);
     throw error; // Re-throw the error so callers know setup failed
   }
   // Don't close the DB connection here as the caller will manage it
-  console.log("🎉 Kenya Country Border Setup Complete!");
+  setupLog("🎉 Kenya Country Border Setup Complete!");
 }
 
 // main().catch(console.error);

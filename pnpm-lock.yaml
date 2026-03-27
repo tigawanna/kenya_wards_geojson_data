@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  drizzle-orm: 0.44.5
+
 importers:
 
   .:
@@ -24,8 +27,11 @@ importers:
         specifier: ^0.31.4
         version: 0.31.4
       drizzle-orm:
-        specifier: ^0.44.5
+        specifier: 0.44.5
         version: 0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
+      drizzle-query-logger:
+        specifier: ^1.1.0
+        version: 1.1.2(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2)
       zod:
         specifier: ^4.1.11
         version: 4.1.11
@@ -36,6 +42,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^3.2.4
         version: 3.2.4(vitest@3.2.4(@types/node@24.3.1)(tsx@4.20.5))
+      dotenv:
+        specifier: ^17.3.1
+        version: 17.3.1
       tsup:
         specifier: ^8.5.0
         version: 8.5.0(postcss@8.5.6)(tsx@4.20.5)(typescript@5.9.2)
@@ -518,6 +527,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@sqltools/formatter@1.2.5':
+    resolution: {integrity: sha512-Uy0+khmZqUrUGm5dmMqVlnvufZRSK0FbYzVgp0UMstm+F5+W2/jnEEQyc9vo1ZR/E5ZI/B1WjjoTqBqwJL6Krw==}
+
   '@types/better-sqlite3@7.6.13':
     resolution: {integrity: sha512-NMv9ASNARoKksWtsq/SHakpYAYnhBrQgGD8zkLYk/jaK8jUGn08CfEdTRgYhMypUQAfzSP8W6gNLe0q19/t4VA==}
 
@@ -699,6 +711,10 @@ packages:
     resolution: {integrity: sha512-3UDv+G9CsCKO1WKMGw9fwq/SWJYbI0c5Y7LU1AXYoDdbhE2AHQ6N6Nb34sG8Fj7T5APy8qXDCKuuIHd1BR0tVA==}
     engines: {node: '>=8'}
 
+  dotenv@17.3.1:
+    resolution: {integrity: sha512-IO8C/dzEb6O3F9/twg6ZLXz164a2fhTnEWb95H23Dm4OuN+92NmEAlTrupP9VW6Jm3sO26tQlqyvyi4CsnY9GA==}
+    engines: {node: '>=12'}
+
   drizzle-kit@0.31.4:
     resolution: {integrity: sha512-tCPWVZWZqWVx2XUsVpJRnH9Mx0ClVOf5YUHerZ5so1OKSlqww4zy1R5ksEdGRcO3tM3zj0PYN6V48TbQCL1RfA==}
     hasBin: true
@@ -794,6 +810,12 @@ packages:
         optional: true
       sqlite3:
         optional: true
+
+  drizzle-query-logger@1.1.2:
+    resolution: {integrity: sha512-/VyJOlC5BDnENuhdQws1CfKwBEUK6qycpsZiCmDfEjVc3P/x7vpyY5C9wz/hDkPu/GHAiQPz2OTnpv8/AFEItA==}
+    peerDependencies:
+      drizzle-orm: 0.44.5
+      typescript: ^5
 
   eastasianwidth@0.2.0:
     resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
@@ -1646,6 +1668,8 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.52.2':
     optional: true
 
+  '@sqltools/formatter@1.2.5': {}
+
   '@types/better-sqlite3@7.6.13':
     dependencies:
       '@types/node': 24.3.1
@@ -1830,6 +1854,8 @@ snapshots:
 
   detect-libc@2.0.4: {}
 
+  dotenv@17.3.1: {}
+
   drizzle-kit@0.31.4:
     dependencies:
       '@drizzle-team/brocli': 0.10.2
@@ -1844,6 +1870,12 @@ snapshots:
       '@electric-sql/pglite': 0.4.2
       '@types/better-sqlite3': 7.6.13
       better-sqlite3: 12.2.0
+
+  drizzle-query-logger@1.1.2(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2):
+    dependencies:
+      '@sqltools/formatter': 1.2.5
+      drizzle-orm: 0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
+      typescript: 5.9.2
 
   eastasianwidth@0.2.0: {}
 

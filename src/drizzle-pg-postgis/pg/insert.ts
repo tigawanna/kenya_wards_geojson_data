@@ -1,5 +1,5 @@
-import { getSubCounty, wards } from "../insert_wards.js";
 import { kenyaWards } from "../lib/schema.js";
+import { getSubCounty, wards } from "../utils/insert_wards.js";
 import { db } from "./client.js";
 
 export async function insertWards() {

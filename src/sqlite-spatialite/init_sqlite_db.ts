@@ -5,11 +5,11 @@ import { createTriggers } from "./ward-events/create_ward_event_triggers.js";
 import { createWardEventsTable } from "./ward-events/create_kenya_ward_events.js";
 import type Database from "better-sqlite3";
 import { createWardUpdatesTable } from "./ward-events/create_ward_updates.js";
+import { setupLog } from "./lib/setup-log.js";
 
 export async function setupDb(db: Database.Database) {
-  // Create triggers after inserting data
   try {
-    console.log("\n ============ createing  database =========== \n\n");
+    setupLog("\n ============ createing  database =========== \n\n");
     await createAndInsertCountry(db);
     await createAndInsertWards(db);
     await createWardUpdatesTable(db);

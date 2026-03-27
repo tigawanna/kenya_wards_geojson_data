@@ -1,5 +1,5 @@
-import { SUB_COUNTY_MAPPINGS } from "../data/sub_county.js";
-import { WARDS_GEOJSON } from "../data/wards_geojson.js";
+import { SUB_COUNTY_MAPPINGS } from "../../data/sub_county.js";
+import { WARDS_GEOJSON } from "../../data/wards_geojson.js";
 
 
 

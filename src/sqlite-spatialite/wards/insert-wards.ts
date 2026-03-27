@@ -1,6 +1,7 @@
 import type { Database as BetterSqliteType } from "better-sqlite3";
 import { WARDS_GEOJSON } from "@/data/wards_geojson.js";
 import type Database from "better-sqlite3";
+import { setupLog } from "@/sqlite-spatialite/lib/setup-log.js";
 
 
 // Tolerance: 0.0005° ≈ 55m at equator — adjust if needed
@@ -32,23 +33,23 @@ function createWardsTable(db: BetterSqliteType): void {
   // Add geometry column using Spatialite function
   try {
     db.exec("SELECT AddGeometryColumn('kenya_wards', 'geom', 4326, 'MULTIPOLYGON', 'XY');");
-    console.log("✅ Geometry column added (WGS84, MULTIPOLYGON).");
+    setupLog("✅ Geometry column added (WGS84, MULTIPOLYGON).");
   } catch (e: any) {
     if (!e.message.includes("already exists") && !e.message.includes("duplicate column name")) {
       throw e;
     }
-    console.log("ℹ️ Geometry column already exists.");
+    setupLog("ℹ️ Geometry column already exists.");
   }
 
   // Create spatial index
   try {
     db.exec(`SELECT CreateSpatialIndex('kenya_wards', 'geom');`);
-    console.log("✅ Spatial index created.");
+    setupLog("✅ Spatial index created.");
   } catch (e: any) {
     if (!e.message.includes("already defined") && !e.message.includes("isn't a Geometry column")) {
       throw e;
     }
-    console.log("ℹ️ Spatial index already exists.");
+    setupLog("ℹ️ Spatial index already exists.");
   }
 }
 
@@ -93,9 +94,9 @@ function insertWardsData(db: BetterSqliteType): void {
     }
   });
 
-  console.log(`⏳ Inserting ${WARDS_GEOJSON.features.length} wards...`);
+  setupLog(`⏳ Inserting ${WARDS_GEOJSON.features.length} wards...`);
   transaction(WARDS_GEOJSON.features);
-  console.log(`✅ Inserted ${WARDS_GEOJSON.features.length} wards.`);
+  setupLog(`✅ Inserted ${WARDS_GEOJSON.features.length} wards.`);
 }
 
 // function createWardEventsTable(db: BetterSqliteType): void {
@@ -121,10 +122,10 @@ function insertWardsData(db: BetterSqliteType): void {
 // }
 
 function finalizeDb(db: BetterSqliteType): void {
-  console.log("🔧 Optimizing database (VACUUM + ANALYZE)...");
+  setupLog("🔧 Optimizing database (VACUUM + ANALYZE)...");
   db.exec("VACUUM;");
   db.exec("ANALYZE;");
-  console.log("✅ Database optimized.\n");
+  setupLog("✅ Database optimized.\n");
 
   // Create the events table before finalizing
   // createWardEventsTable(db);
@@ -146,7 +147,7 @@ function finalizeDb(db: BetterSqliteType): void {
     WARDS_GEOJSON.features.length.toString()
   );
 
-  console.log("✅ Schema version recorded.\n");
+  setupLog("✅ Schema version recorded.\n");
 }
 
 export async function createAndInsertWards(db:Database.Database) {
@@ -163,14 +164,14 @@ export async function createAndInsertWards(db:Database.Database) {
       insertWardsData(db);
       finalizeDb(db);
     } else {
-      console.log(`\nℹ️ Ward data already exists (${count.count} records). Skipping.`);
+      setupLog(`\nℹ️ Ward data already exists (${count.count} records). Skipping.`);
     }
   } catch (error) {
     console.error("\n💥 Fatal error during database setup:", error);
     throw error; // Re-throw the error so callers know setup failed
   }
   // Don't close the DB connection here as the caller will manage it
-  console.log("\n🎉 Kenya Wards Database Setup Complete — Optimized for Mobile!");
+  setupLog("\n🎉 Kenya Wards Database Setup Complete — Optimized for Mobile!");
 }
 
 // main().catch(console.error);
