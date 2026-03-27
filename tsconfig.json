@@ -45,9 +45,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@tests/*": ["./tests/*"],
-      "drizzle-orm": ["./node_modules/drizzle-orm"],
-      "drizzle-orm/*": ["./node_modules/drizzle-orm/*"]
+      "@tests/*": ["./tests/*"]
     }
   },
   "include": ["src", "tests", "pglite.drizzle.config.ts", "pg.drizzle.config.ts"],

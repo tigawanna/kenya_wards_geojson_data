@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  drizzle-orm: 0.44.5
+
 importers:
 
   .:
@@ -24,7 +27,7 @@ importers:
         specifier: ^0.31.4
         version: 0.31.4
       drizzle-orm:
-        specifier: ^0.44.5
+        specifier: 0.44.5
         version: 0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
       drizzle-query-logger:
         specifier: ^1.1.0
@@ -811,7 +814,7 @@ packages:
   drizzle-query-logger@1.1.2:
     resolution: {integrity: sha512-/VyJOlC5BDnENuhdQws1CfKwBEUK6qycpsZiCmDfEjVc3P/x7vpyY5C9wz/hDkPu/GHAiQPz2OTnpv8/AFEItA==}
     peerDependencies:
-      drizzle-orm: '>=0.44.3 <1.0.0'
+      drizzle-orm: 0.44.5
       typescript: ^5
 
   eastasianwidth@0.2.0:

@@ -8,11 +8,17 @@
 		"db:push:pg": "drizzle-kit push --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
 		"db:studio:pg": "drizzle-kit studio --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
 		"db:check:pg": "drizzle-kit check --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
-		"db:generate:pglite": "drizzle-kit generate --config src/drizzle-pg-postgis/pglite/drizzle.config.ts",
-		"db:migrate:pglite": "drizzle-kit migrate --config src/drizzle-pg-postgis/pglite/drizzle.config.ts",
-		"db:push:pglite": "drizzle-kit push --config src/drizzle-pg-postgis/pglite/drizzle.config.ts",
-		"db:studio:pglite": "drizzle-kit studio --config src/drizzle-pg-postgis/pglite/drizzle.config.ts",
-		"db:check:pglite": "drizzle-kit check --config src/drizzle-pg-postgis/pglite/drizzle.config.ts",
+		"pglite:generate": "drizzle-kit generate --config pglite.drizzle.config.ts",
+		"pglite:generate:custom": "drizzle-kit generate --custom --config pglite.drizzle.config.ts",
+		"pglite:migrate": "tsx src/drizzle-pg-postgis/pglite/run-migrations.ts",
+		"pglite:push": "drizzle-kit push --config pglite.drizzle.config.ts",
+		"pglite:studio": "drizzle-kit studio --config pglite.drizzle.config.ts",
+		"pglite:check": "drizzle-kit check --config pglite.drizzle.config.ts",
+		"db:generate:pglite": "npm run pglite:generate",
+		"db:migrate:pglite": "npm run pglite:migrate",
+		"db:push:pglite": "npm run pglite:push",
+		"db:studio:pglite": "npm run pglite:studio",
+		"db:check:pglite": "npm run pglite:check",
 		"init-sqlite": "vitest run && tsx src/sqlite-spatialite/init_sqlite_db.ts",
 		"test": "vitest",
 		"test:run": "vitest run",
@@ -28,6 +34,11 @@
 		"drizzle-orm": "^0.44.5",
 		"drizzle-query-logger": "^1.1.0",
 		"zod": "^4.1.11"
+	},
+	"pnpm": {
+		"overrides": {
+			"drizzle-orm": "0.44.5"
+		}
 	},
 	"devDependencies": {
 		"@types/node": "^24.3.1",
