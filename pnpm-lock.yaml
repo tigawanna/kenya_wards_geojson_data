@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.4.2
+        version: 0.4.2
+      '@electric-sql/pglite-postgis':
+        specifier: ^0.0.4
+        version: 0.0.4(@electric-sql/pglite@0.4.2)
       '@types/better-sqlite3':
         specifier: ^7.6.13
         version: 7.6.13
@@ -19,10 +25,10 @@ importers:
         version: 0.31.4
       drizzle-orm:
         specifier: ^0.44.5
-        version: 0.44.5(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
+        version: 0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
       drizzle-query-logger:
         specifier: ^1.1.0
-        version: 1.1.0(drizzle-orm@0.44.5(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2)
+        version: 1.1.0(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2)
       zod:
         specifier: ^4.1.11
         version: 4.1.11
@@ -75,6 +81,14 @@ packages:
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
+
+  '@electric-sql/pglite-postgis@0.0.4':
+    resolution: {integrity: sha512-FQ/sGqF4AvygeJdU2fUIdNK3GGI8Kf/2qFXp+lLbrjwgRYXh6tJeuZWq+LwPS0yLrmdv7/9FpNHxmfY2OzU+9g==}
+    peerDependencies:
+      '@electric-sql/pglite': 0.4.2
+
+  '@electric-sql/pglite@0.4.2':
+    resolution: {integrity: sha512-1GUUl/MZpy5QWgWisD3Epho3GkJrZ1MzVgQpo2pifQWUs96F9rXKZxeVLPhkwFYck34CH/kQ8lis6wX9ifn3kg==}
 
   '@esbuild-kit/core-utils@3.3.2':
     resolution: {integrity: sha512-sPRAnw9CdSsRmEtnsl2WXWdyquogVpB3yZ3dgwJfe8zrOzTsV7cJvmwrKVa+0ma5BoiGJ+BoqkMvawbayKUsqQ==}
@@ -1390,6 +1404,12 @@ snapshots:
 
   '@drizzle-team/brocli@0.10.2': {}
 
+  '@electric-sql/pglite-postgis@0.0.4(@electric-sql/pglite@0.4.2)':
+    dependencies:
+      '@electric-sql/pglite': 0.4.2
+
+  '@electric-sql/pglite@0.4.2': {}
+
   '@esbuild-kit/core-utils@3.3.2':
     dependencies:
       esbuild: 0.18.20
@@ -1833,15 +1853,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.44.5(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0):
+  drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0):
     optionalDependencies:
+      '@electric-sql/pglite': 0.4.2
       '@types/better-sqlite3': 7.6.13
       better-sqlite3: 12.2.0
 
-  drizzle-query-logger@1.1.0(drizzle-orm@0.44.5(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2):
+  drizzle-query-logger@1.1.0(drizzle-orm@0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0))(typescript@5.9.2):
     dependencies:
       '@sqltools/formatter': 1.2.5
-      drizzle-orm: 0.44.5(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
+      drizzle-orm: 0.44.5(@electric-sql/pglite@0.4.2)(@types/better-sqlite3@7.6.13)(better-sqlite3@12.2.0)
       typescript: 5.9.2
 
   eastasianwidth@0.2.0: {}

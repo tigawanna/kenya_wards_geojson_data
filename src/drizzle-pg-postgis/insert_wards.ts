@@ -1,11 +1,15 @@
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { SUB_COUNTY_MAPPINGS } from "../data/sub_county.js";
 import { WARDS_GEOJSON } from "../data/wards_geojson.js";
-import { db } from "./lib/client.js";
 import { kenyaWards } from "./lib/schema.js";
+import { type PgDbType } from "./pg/client.js";
+import { type PgliteDbType } from "./pglite/client.js";
 
 
+type DB = PgDbType | PgliteDbType;
 
-const getSubCounty = (ward: string): string | null => {
+
+const getSubCounty = ({db, ward}: {db: DB, ward: string}): string | null => {
   const subCounty = SUB_COUNTY_MAPPINGS.find((item) => {
     const subCounties = Object.values(item.sub_counties).flat();
     const found = subCounties.some((subCountyWard) =>
@@ -35,9 +39,9 @@ const wards = WARDS_GEOJSON.features.map((feature) => {
   };
 });
 
-async function insertWards() {
+export async function insertWards({db}: {db: DB}) {
   const wardsWithSubCounties = wards.map((ward) => {
-    const subCounty = getSubCounty(ward.ward);
+    const subCounty = getSubCounty({ward:ward.ward,db});
     const { coodinates, ...excWard } = ward;
 
     // Create the GeoJSON structure for MultiPolygon

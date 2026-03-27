@@ -10,6 +10,8 @@
 		"rebuild-sqlite": "pnpm rebuild better-sqlite3"
 	},
 	"dependencies": {
+		"@electric-sql/pglite": "^0.4.2",
+		"@electric-sql/pglite-postgis": "^0.0.4",
 		"@types/better-sqlite3": "^7.6.13",
 		"better-sqlite3": "^12.2.0",
 		"drizzle-kit": "^0.31.4",

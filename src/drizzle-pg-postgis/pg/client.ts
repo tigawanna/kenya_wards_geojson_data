@@ -5,3 +5,6 @@ export const db = drizzle(process.env.DATABASE_URL, {
   logger: new EnhancedQueryLogger(),
 });
 
+
+export type PgDbType = typeof db;
+

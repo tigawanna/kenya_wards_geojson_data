@@ -1,7 +1,6 @@
-import { sql } from "drizzle-orm";
-import { getTableColumns } from "drizzle-orm";
+import { getTableColumns, sql } from "drizzle-orm";
 import { kenyaWards } from "./lib/schema.js";
-import { db } from "./lib/client.js";
+import { db } from "./pg/client.js";
 
 /**
  * Find the ward that contains a given point (lat, lng)
