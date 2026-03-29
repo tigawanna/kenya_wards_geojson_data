@@ -1,6 +1,7 @@
-import { kenyaWards } from "../lib/schema.js";
-import { getSubCounty, wards } from "../utils/insert_wards.js";
+
+import { getSubCounty, wards } from "@/drizzle-pg-postgis/utils/insert_wards.js";
 import { db } from "./client.js";
+import { kenyaWards } from "@/drizzle-pg-postgis/lib/schema.js";
 
 export async function insertWards() {
   const wardsWithSubCounties = wards.map((ward) => {
@@ -22,5 +23,18 @@ export async function insertWards() {
     };
   });
 
-  await db.insert(kenyaWards).values(wardsWithSubCounties);
+  await db
+    .insert(kenyaWards)
+    .values(wardsWithSubCounties)
+    .onConflictDoNothing({ target: kenyaWards.wardCode });
 }
+
+insertWards()
+  .then(() => {
+    console.log("Wards inserted successfully");
+    process.exit(0);
+  })
+  .catch((error) => {
+    console.error("Error inserting wards:", error);
+    process.exit(1);
+  });
