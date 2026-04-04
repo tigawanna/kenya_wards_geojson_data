@@ -36,13 +36,20 @@ export const wards = sqliteTable("wards", {
   geom: multiPolygon("geom"),
 });
 
+export const parties = sqliteTable("parties", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull().unique(),
+  abbreviation: text("abbreviation"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
+
 export const governors = sqliteTable("governors", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   countyCode: integer("county_code")
     .notNull()
     .references(() => counties.countyCode),
-  party: text("party"),
+  partyId: integer("party_id").references(() => parties.id),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
 });
 
@@ -52,7 +59,7 @@ export const mps = sqliteTable("mps", {
   constituencyCode: integer("constituency_code")
     .notNull()
     .references(() => constituencies.constituencyCode),
-  party: text("party"),
+  partyId: integer("party_id").references(() => parties.id),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
 });
 
@@ -62,7 +69,7 @@ export const mcas = sqliteTable("mcas", {
   wardCode: text("ward_code")
     .notNull()
     .references(() => wards.wardCode),
-  party: text("party"),
+  partyId: integer("party_id").references(() => parties.id),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
 });
 
@@ -135,10 +142,20 @@ export const wardsRelations = relations(wards, ({ one, many }) => ({
   mcas: many(mcas),
 }));
 
+export const partiesRelations = relations(parties, ({ many }) => ({
+  governors: many(governors),
+  mps: many(mps),
+  mcas: many(mcas),
+}));
+
 export const governorsRelations = relations(governors, ({ one }) => ({
   county: one(counties, {
     fields: [governors.countyCode],
     references: [counties.countyCode],
+  }),
+  party: one(parties, {
+    fields: [governors.partyId],
+    references: [parties.id],
   }),
 }));
 
@@ -147,12 +164,20 @@ export const mpsRelations = relations(mps, ({ one }) => ({
     fields: [mps.constituencyCode],
     references: [constituencies.constituencyCode],
   }),
+  party: one(parties, {
+    fields: [mps.partyId],
+    references: [parties.id],
+  }),
 }));
 
 export const mcasRelations = relations(mcas, ({ one }) => ({
   ward: one(wards, {
     fields: [mcas.wardCode],
     references: [wards.wardCode],
+  }),
+  party: one(parties, {
+    fields: [mcas.partyId],
+    references: [parties.id],
   }),
 }));
 
@@ -162,6 +187,7 @@ export interface WardUpdateData {
   event: "create" | "update" | "delete";
 }
 
+export type PartiesSelect = InferSelectModel<typeof parties>;
 export type CountiesSelect = InferSelectModel<typeof counties>;
 export type ConstituenciesSelect = InferSelectModel<typeof constituencies>;
 export type WardsSelect = InferSelectModel<typeof wards>;

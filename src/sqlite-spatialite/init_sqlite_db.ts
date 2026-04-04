@@ -1,6 +1,7 @@
 import { seedCounties } from "./seed/seed-counties.js";
 import { seedConstituencies } from "./seed/seed-constituencies.js";
 import { seedWards } from "./seed/seed-wards.js";
+import { createPoliticalTables } from "./seed/create-political-tables.js";
 import { createAndInsertCountry } from "./country/insert-country.js";
 import { createWardUpdatesTable } from "./ward-events/create_ward_updates.js";
 import { createWardEventsTable } from "./ward-events/create_kenya_ward_events.js";
@@ -18,6 +19,7 @@ export async function setupDb(db: Database.Database) {
     seedCounties(db);
     seedConstituencies(db);
     seedWards(db);
+    createPoliticalTables(db);
     await createWardUpdatesTable(db);
     await createWardEventsTable(db);
     await createTriggers(db);

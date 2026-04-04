@@ -1,5 +1,5 @@
 {
-  "id": "fa56d466-fa62-4dd3-be71-e5642f0229cd",
+  "id": "894a68d3-924b-4742-b75d-de7f614bda73",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -213,9 +213,9 @@
           "primaryKey": false,
           "notNull": true
         },
-        "party": {
-          "name": "party",
-          "type": "text",
+        "party_id": {
+          "name": "party_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -233,6 +233,21 @@
           "columns": [
             {
               "expression": "county_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "governors_party_id_idx": {
+          "name": "governors_party_id_idx",
+          "columns": [
+            {
+              "expression": "party_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -272,6 +287,19 @@
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
+        },
+        "governors_party_id_parties_id_fk": {
+          "name": "governors_party_id_parties_id_fk",
+          "tableFrom": "governors",
+          "tableTo": "parties",
+          "columnsFrom": [
+            "party_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -302,9 +330,9 @@
           "primaryKey": false,
           "notNull": true
         },
-        "party": {
-          "name": "party",
-          "type": "text",
+        "party_id": {
+          "name": "party_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -322,6 +350,21 @@
           "columns": [
             {
               "expression": "ward_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mcas_party_id_idx": {
+          "name": "mcas_party_id_idx",
+          "columns": [
+            {
+              "expression": "party_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -361,6 +404,19 @@
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
+        },
+        "mcas_party_id_parties_id_fk": {
+          "name": "mcas_party_id_parties_id_fk",
+          "tableFrom": "mcas",
+          "tableTo": "parties",
+          "columnsFrom": [
+            "party_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -391,9 +447,9 @@
           "primaryKey": false,
           "notNull": true
         },
-        "party": {
-          "name": "party",
-          "type": "text",
+        "party_id": {
+          "name": "party_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -411,6 +467,21 @@
           "columns": [
             {
               "expression": "constituency_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mps_party_id_idx": {
+          "name": "mps_party_id_idx",
+          "columns": [
+            {
+              "expression": "party_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -450,10 +521,85 @@
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
+        },
+        "mps_party_id_parties_id_fk": {
+          "name": "mps_party_id_parties_id_fk",
+          "tableFrom": "mps",
+          "tableTo": "parties",
+          "columnsFrom": [
+            "party_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.parties": {
+      "name": "parties",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "abbreviation": {
+          "name": "abbreviation",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "parties_name_idx": {
+          "name": "parties_name_idx",
+          "columns": [
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "parties_name_unique": {
+          "name": "parties_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

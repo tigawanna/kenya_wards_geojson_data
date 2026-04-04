@@ -61,6 +61,19 @@ export const wards = pgTable(
   ]
 );
 
+export const parties = pgTable(
+  "parties",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull().unique(),
+    abbreviation: varchar("abbreviation", { length: 20 }),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [
+    uniqueIndex("parties_name_idx").on(t.name),
+  ]
+);
+
 export const governors = pgTable(
   "governors",
   {
@@ -69,11 +82,12 @@ export const governors = pgTable(
     countyCode: integer("county_code")
       .notNull()
       .references(() => counties.countyCode),
-    party: text("party"),
+    partyId: integer("party_id").references(() => parties.id),
     active: boolean("active").notNull().default(true),
   },
   (t) => [
     index("governors_county_code_idx").on(t.countyCode),
+    index("governors_party_id_idx").on(t.partyId),
     index("governors_active_idx").on(t.active),
   ]
 );
@@ -86,11 +100,12 @@ export const mps = pgTable(
     constituencyCode: integer("constituency_code")
       .notNull()
       .references(() => constituencies.constituencyCode),
-    party: text("party"),
+    partyId: integer("party_id").references(() => parties.id),
     active: boolean("active").notNull().default(true),
   },
   (t) => [
     index("mps_constituency_code_idx").on(t.constituencyCode),
+    index("mps_party_id_idx").on(t.partyId),
     index("mps_active_idx").on(t.active),
   ]
 );
@@ -103,11 +118,12 @@ export const mcas = pgTable(
     wardCode: varchar("ward_code", { length: 10 })
       .notNull()
       .references(() => wards.wardCode),
-    party: text("party"),
+    partyId: integer("party_id").references(() => parties.id),
     active: boolean("active").notNull().default(true),
   },
   (t) => [
     index("mcas_ward_code_idx").on(t.wardCode),
+    index("mcas_party_id_idx").on(t.partyId),
     index("mcas_active_idx").on(t.active),
   ]
 );
@@ -139,10 +155,20 @@ export const wardsRelations = relations(wards, ({ one, many }) => ({
   mcas: many(mcas),
 }));
 
+export const partiesRelations = relations(parties, ({ many }) => ({
+  governors: many(governors),
+  mps: many(mps),
+  mcas: many(mcas),
+}));
+
 export const governorsRelations = relations(governors, ({ one }) => ({
   county: one(counties, {
     fields: [governors.countyCode],
     references: [counties.countyCode],
+  }),
+  party: one(parties, {
+    fields: [governors.partyId],
+    references: [parties.id],
   }),
 }));
 
@@ -151,11 +177,19 @@ export const mpsRelations = relations(mps, ({ one }) => ({
     fields: [mps.constituencyCode],
     references: [constituencies.constituencyCode],
   }),
+  party: one(parties, {
+    fields: [mps.partyId],
+    references: [parties.id],
+  }),
 }));
 
 export const mcasRelations = relations(mcas, ({ one }) => ({
   ward: one(wards, {
     fields: [mcas.wardCode],
     references: [wards.wardCode],
+  }),
+  party: one(parties, {
+    fields: [mcas.partyId],
+    references: [parties.id],
   }),
 }));
