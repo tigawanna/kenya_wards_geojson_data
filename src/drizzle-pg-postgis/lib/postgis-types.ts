@@ -28,6 +28,14 @@ export const point = customType<{
   },
 });
 
+export const multiPolygon = customType<{
+  data: string;
+}>({
+  dataType() {
+    return "geometry(MultiPolygon, 4326)";
+  },
+});
+
 // Helper types for GeoJSON structures
 export type GeoJSONPolygon = {
   type: "Polygon";

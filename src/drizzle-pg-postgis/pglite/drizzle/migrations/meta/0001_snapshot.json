@@ -1,11 +1,465 @@
 {
-  "id": "b44eeeca-e04a-468f-b9e0-3fe8ab87f6e9",
-  "prevId": "cc8a3756-4714-4190-b7b2-bc544730cfde",
+  "id": "fa56d466-fa62-4dd3-be71-e5642f0229cd",
+  "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.kenya_wards": {
-      "name": "kenya_wards",
+    "public.constituencies": {
+      "name": "constituencies",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "constituency_code": {
+          "name": "constituency_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "constituency_name": {
+          "name": "constituency_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "county_code": {
+          "name": "county_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "geometry": {
+          "name": "geometry",
+          "type": "geometry(MultiPolygon, 4326)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "constituencies_geometry_gix": {
+          "name": "constituencies_geometry_gix",
+          "columns": [
+            {
+              "expression": "geometry",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gist",
+          "with": {}
+        },
+        "constituencies_code_idx": {
+          "name": "constituencies_code_idx",
+          "columns": [
+            {
+              "expression": "constituency_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "constituencies_county_code_idx": {
+          "name": "constituencies_county_code_idx",
+          "columns": [
+            {
+              "expression": "county_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "constituencies_county_code_counties_county_code_fk": {
+          "name": "constituencies_county_code_counties_county_code_fk",
+          "tableFrom": "constituencies",
+          "tableTo": "counties",
+          "columnsFrom": [
+            "county_code"
+          ],
+          "columnsTo": [
+            "county_code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "constituencies_constituency_code_unique": {
+          "name": "constituencies_constituency_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "constituency_code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.counties": {
+      "name": "counties",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "county_code": {
+          "name": "county_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "county_name": {
+          "name": "county_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "geometry": {
+          "name": "geometry",
+          "type": "geometry(MultiPolygon, 4326)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "counties_geometry_gix": {
+          "name": "counties_geometry_gix",
+          "columns": [
+            {
+              "expression": "geometry",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gist",
+          "with": {}
+        },
+        "counties_code_idx": {
+          "name": "counties_code_idx",
+          "columns": [
+            {
+              "expression": "county_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "counties_county_code_unique": {
+          "name": "counties_county_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "county_code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.governors": {
+      "name": "governors",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "county_code": {
+          "name": "county_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "party": {
+          "name": "party",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "governors_county_code_idx": {
+          "name": "governors_county_code_idx",
+          "columns": [
+            {
+              "expression": "county_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "governors_active_idx": {
+          "name": "governors_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "governors_county_code_counties_county_code_fk": {
+          "name": "governors_county_code_counties_county_code_fk",
+          "tableFrom": "governors",
+          "tableTo": "counties",
+          "columnsFrom": [
+            "county_code"
+          ],
+          "columnsTo": [
+            "county_code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mcas": {
+      "name": "mcas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ward_code": {
+          "name": "ward_code",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "party": {
+          "name": "party",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "mcas_ward_code_idx": {
+          "name": "mcas_ward_code_idx",
+          "columns": [
+            {
+              "expression": "ward_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mcas_active_idx": {
+          "name": "mcas_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mcas_ward_code_wards_ward_code_fk": {
+          "name": "mcas_ward_code_wards_ward_code_fk",
+          "tableFrom": "mcas",
+          "tableTo": "wards",
+          "columnsFrom": [
+            "ward_code"
+          ],
+          "columnsTo": [
+            "ward_code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mps": {
+      "name": "mps",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "constituency_code": {
+          "name": "constituency_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "party": {
+          "name": "party",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "mps_constituency_code_idx": {
+          "name": "mps_constituency_code_idx",
+          "columns": [
+            {
+              "expression": "constituency_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mps_active_idx": {
+          "name": "mps_active_idx",
+          "columns": [
+            {
+              "expression": "active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mps_constituency_code_constituencies_constituency_code_fk": {
+          "name": "mps_constituency_code_constituencies_constituency_code_fk",
+          "tableFrom": "mps",
+          "tableTo": "constituencies",
+          "columnsFrom": [
+            "constituency_code"
+          ],
+          "columnsTo": [
+            "constituency_code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.wards": {
+      "name": "wards",
       "schema": "",
       "columns": {
         "id": {
@@ -20,38 +474,20 @@
           "primaryKey": false,
           "notNull": true
         },
-        "ward": {
-          "name": "ward",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "county": {
-          "name": "county",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "county_code": {
-          "name": "county_code",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sub_county": {
-          "name": "sub_county",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "constituency": {
-          "name": "constituency",
+        "ward_name": {
+          "name": "ward_name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
         "constituency_code": {
           "name": "constituency_code",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "county_code": {
+          "name": "county_code",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -64,8 +500,8 @@
         }
       },
       "indexes": {
-        "kenya_wards_geometry_gix": {
-          "name": "kenya_wards_geometry_gix",
+        "wards_geometry_gix": {
+          "name": "wards_geometry_gix",
           "columns": [
             {
               "expression": "geometry",
@@ -78,11 +514,91 @@
           "concurrently": false,
           "method": "gist",
           "with": {}
+        },
+        "wards_code_idx": {
+          "name": "wards_code_idx",
+          "columns": [
+            {
+              "expression": "ward_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "wards_constituency_code_idx": {
+          "name": "wards_constituency_code_idx",
+          "columns": [
+            {
+              "expression": "constituency_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "wards_county_code_idx": {
+          "name": "wards_county_code_idx",
+          "columns": [
+            {
+              "expression": "county_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "wards_constituency_code_constituencies_constituency_code_fk": {
+          "name": "wards_constituency_code_constituencies_constituency_code_fk",
+          "tableFrom": "wards",
+          "tableTo": "constituencies",
+          "columnsFrom": [
+            "constituency_code"
+          ],
+          "columnsTo": [
+            "constituency_code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "wards_county_code_counties_county_code_fk": {
+          "name": "wards_county_code_counties_county_code_fk",
+          "tableFrom": "wards",
+          "tableTo": "counties",
+          "columnsFrom": [
+            "county_code"
+          ],
+          "columnsTo": [
+            "county_code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "wards_ward_code_unique": {
+          "name": "wards_ward_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "ward_code"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

@@ -23,7 +23,10 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "rebuild-sqlite": "pnpm rebuild better-sqlite3"
+    "rebuild-sqlite": "pnpm rebuild better-sqlite3",
+    "extract-data": "tsx src/data/extract/run.ts",
+    "db:seed": "tsx src/drizzle-pg-postgis/seed/run-pglite.ts",
+    "db:seed:pg": "tsx src/drizzle-pg-postgis/seed/run-pg.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.4.2",
@@ -34,6 +37,7 @@
     "drizzle-orm": "0.44.5",
     "drizzle-query-logger": "^1.1.0",
     "pg": "^8.20.0",
+    "shapefile": "^0.6.6",
     "zod": "^4.1.11"
   },
   "pnpm": {
