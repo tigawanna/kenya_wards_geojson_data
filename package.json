@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "download-source": "tsx src/data/download-source.ts",
     "extract-data": "tsx src/data/extract/run.ts",
     "pg:generate": "drizzle-kit generate --config pg.drizzle.config.ts",
     "pg:push": "drizzle-kit push --config pg.drizzle.config.ts",

@@ -2,10 +2,9 @@
 
 Kenya administrative boundary data (counties, constituencies, wards) with PostGIS and SpatiaLite support via Drizzle ORM.
 
-**Data sources:**
-- [Kenya Counties & Subcounties](https://github.com/tigawanna/kenya-counties-subcounties)
-- [Kenya Counties, Constituencies & Wards](https://github.com/tigawanna/data-Kenya-Counties-Constituencies-Wards)
-- [Kenya County Assembly Boundaries (GeoJSON)](https://github.com/tigawanna/Kenya-County-Assembly-Boundaries)
+**Data source:** [Kenya Elections — Humanitarian Data Exchange](https://data.humdata.org/dataset/kenya-elections)
+
+Source shapefiles are not committed to the repo. A download script fetches them on demand from humdata.org.
 
 ## Data overview
 
@@ -13,7 +12,7 @@ Kenya administrative boundary data (counties, constituencies, wards) with PostGI
 |----------------|---------|----------------|
 | Counties       | 47      | MultiPolygon   |
 | Constituencies | 290     | MultiPolygon   |
-| Wards          | 1,446   | MultiPolygon   |
+| Wards          | 1,439   | Polygon / MultiPolygon |
 
 All geometries use **EPSG:4326** (WGS 84).
 
@@ -24,7 +23,7 @@ Three normalized boundary tables with FK relationships, plus representative tabl
 ```
 counties (47)
 ├── constituencies (290)     FK → counties.county_code
-│   └── wards (1,446)       FK → constituencies.constituency_code, counties.county_code
+│   └── wards (1,439)       FK → constituencies.constituency_code, counties.county_code
 ├── governors               FK → counties.county_code
 ├── mps                     FK → constituencies.constituency_code
 └── mcas                    FK → wards.ward_code
@@ -52,15 +51,23 @@ PGLITE_DATA_URL=./src/data/.pglite
 
 ## Quick start
 
-### 1. Extract source data
+### 1. Download source shapefiles
 
-Reads shapefiles and raw GeoJSON from `src/data/source/`, outputs clean JSON and GeoJSON to `src/data/counties/`, `src/data/constituencies/`, and `src/data/wards/`:
+Fetches county, constituency, and ward boundary shapefiles from [humdata.org](https://data.humdata.org/dataset/kenya-elections) and unzips them into `src/data/source/`:
+
+```bash
+pnpm download-source
+```
+
+### 2. Extract clean data
+
+Reads the downloaded shapefiles and outputs clean JSON and GeoJSON to `src/data/counties/`, `src/data/constituencies/`, and `src/data/wards/`:
 
 ```bash
 pnpm extract-data
 ```
 
-### 2. Choose a database target
+### 3. Choose a database target
 
 ---
 
@@ -123,6 +130,20 @@ pnpm pglite:studio
 
 ---
 
+### Cloudflare D1 (local SQLite)
+
+Uses `better-sqlite3` to seed a local D1-compatible SQLite database at `src/data/d1-local.db`. Schema managed via Drizzle migrations.
+
+```bash
+# Generate migrations (if schema changed)
+pnpm d1:generate
+
+# Seed the local D1 database
+pnpm d1:seed
+```
+
+---
+
 ### SQLite / SpatiaLite
 
 Uses `better-sqlite3` with the SpatiaLite extension. Creates `src/data/geo_kenya.db`.
@@ -142,13 +163,20 @@ Set `SPATIALITE_PATH` if `mod_spatialite` isn't on the default library path.
 ```
 src/
 ├── data/
-│   ├── source/                  # Raw shapefiles, CSV, GeoJSON
+│   ├── download-source.ts       # Downloads shapefiles from humdata.org (not committed)
+│   ├── source/                  # Downloaded shapefiles (gitignored)
 │   │   ├── counties/            # .shp .dbf .shx .prj
-│   │   └── constituencies/      # .shp .dbf .shx .prj .geojson .csv .json
+│   │   ├── constituencies/      # .shp .dbf .shx .prj
+│   │   └── wards/               # ward.formatted.shp .dbf .shx .prj
 │   ├── extract/                 # Extraction script + types
 │   ├── counties/                # Extracted counties.json + counties.geojson
 │   ├── constituencies/          # Extracted constituencies.json + constituencies.geojson
 │   └── wards/                   # Extracted wards.json + wards.geojson
+│
+├── d1/
+│   ├── schema/                  # Drizzle SQLite schema (D1-compatible)
+│   ├── drizzle/migrations/      # D1 migration SQL
+│   └── seed/                    # D1 seed scripts (local + remote runners)
 │
 ├── drizzle-pg-postgis/
 │   ├── lib/
@@ -173,7 +201,10 @@ src/
 
 | Script                    | Description                                          |
 |---------------------------|------------------------------------------------------|
-| `pnpm extract-data`       | Extract source shapefiles/GeoJSON to clean JSON      |
+| `pnpm download-source`    | Download shapefiles from humdata.org                 |
+| `pnpm extract-data`       | Convert shapefiles to clean JSON + GeoJSON           |
+| `pnpm d1:generate`        | Generate D1 migration SQL                            |
+| `pnpm d1:seed`            | Seed local D1 SQLite database                        |
 | `pnpm pg:push`            | Push schema to PostgreSQL (no migration files)       |
 | `pnpm pg:generate`        | Generate PG migration SQL                            |
 | `pnpm pg:seed`            | Seed PostgreSQL with all boundary data               |

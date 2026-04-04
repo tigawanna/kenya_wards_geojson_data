@@ -1,16 +1,18 @@
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as shapefile from "shapefile";
 import type {
+  ConstituencyFeature,
   ConstituencyFeatureCollection,
   ConstituencyRecord,
+  ConstituencyShapefileProperties,
   CountyRecord,
   CountyFeature,
   CountyFeatureCollection,
   CountyShapefileProperties,
   AnyPolygonGeometry,
-  WardSourceFeatureCollection,
+  WardShapefileProperties,
   WardFeature,
   WardFeatureCollection,
   WardRecord,
@@ -19,9 +21,10 @@ import type {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const CONSTITUENCIES_SOURCE = resolve(__dirname, "../source/constituencies");
-const COUNTIES_SOURCE = resolve(__dirname, "../source/counties");
-const WARDS_SOURCE = resolve(__dirname, "../wards_geojson.ts");
+const SOURCE_DIR = resolve(__dirname, "../source");
+const CONSTITUENCIES_SOURCE = resolve(SOURCE_DIR, "constituencies");
+const COUNTIES_SOURCE = resolve(SOURCE_DIR, "counties");
+const WARDS_SOURCE = resolve(SOURCE_DIR, "wards");
 const CONSTITUENCIES_OUT = resolve(__dirname, "../constituencies");
 const COUNTIES_OUT = resolve(__dirname, "../counties");
 const WARDS_OUT = resolve(__dirname, "../wards");
@@ -30,35 +33,71 @@ function ensureDir(dir: string): void {
   mkdirSync(dir, { recursive: true });
 }
 
-function readConstituenciesGeoJSON(): ConstituencyFeatureCollection {
-  const raw = readFileSync(resolve(CONSTITUENCIES_SOURCE, "constituencies.geojson"), "utf-8");
-  return JSON.parse(raw) as ConstituencyFeatureCollection;
+function assertSourceExists(dir: string, label: string): void {
+  if (!existsSync(dir)) {
+    throw new Error(
+      `Source directory not found: ${dir}\nRun "pnpm download-source" first to fetch the ${label} data.`
+    );
+  }
 }
 
-function filterValidConstituencies(
-  fc: ConstituencyFeatureCollection
-): ConstituencyFeatureCollection {
-  const valid = fc.features.filter(
-    (f) => f.properties.constituency_code > 0 && f.properties.constituency_name !== ""
+async function readConstituenciesFromShapefile(): Promise<{
+  geojson: ConstituencyFeatureCollection;
+  records: ConstituencyRecord[];
+}> {
+  assertSourceExists(CONSTITUENCIES_SOURCE, "constituencies");
+
+  const source = await shapefile.open(
+    resolve(CONSTITUENCIES_SOURCE, "constituencies.shp"),
+    resolve(CONSTITUENCIES_SOURCE, "constituencies.dbf")
   );
-  return { type: "FeatureCollection", features: valid };
-}
 
-function extractConstituencyRecords(fc: ConstituencyFeatureCollection): ConstituencyRecord[] {
-  return fc.features
-    .map((f) => ({
-      constituency_code: f.properties.constituency_code,
-      constituency_name: f.properties.constituency_name,
-      county_name: f.properties.county_name,
-      county_code: f.properties.county_code,
-    }))
-    .sort((a, b) => a.constituency_code - b.constituency_code);
+  const features: ConstituencyFeature[] = [];
+  const records: ConstituencyRecord[] = [];
+
+  let result = await source.read();
+  while (!result.done) {
+    const props = result.value.properties as ConstituencyShapefileProperties;
+    const geometry = result.value.geometry as AnyPolygonGeometry;
+
+    if (props.CONST_CODE > 0 && props.CONSTITUEN) {
+      features.push({
+        type: "Feature",
+        properties: {
+          constituency_code: props.CONST_CODE,
+          constituency_name: props.CONSTITUEN,
+          county_name: props.COUNTY_NAM,
+          county_code: props.COUNTY_COD,
+        },
+        geometry,
+      });
+
+      records.push({
+        constituency_code: props.CONST_CODE,
+        constituency_name: props.CONSTITUEN,
+        county_name: props.COUNTY_NAM,
+        county_code: props.COUNTY_COD,
+      });
+    }
+
+    result = await source.read();
+  }
+
+  features.sort((a, b) => a.properties.constituency_code - b.properties.constituency_code);
+  records.sort((a, b) => a.constituency_code - b.constituency_code);
+
+  return {
+    geojson: { type: "FeatureCollection", features },
+    records,
+  };
 }
 
 async function readCountiesFromShapefile(): Promise<{
   geojson: CountyFeatureCollection;
   records: CountyRecord[];
 }> {
+  assertSourceExists(COUNTIES_SOURCE, "counties");
+
   const source = await shapefile.open(
     resolve(COUNTIES_SOURCE, "counties.shp"),
     resolve(COUNTIES_SOURCE, "counties.dbf")
@@ -100,39 +139,45 @@ async function readCountiesFromShapefile(): Promise<{
   };
 }
 
-async function extractWards(): Promise<{
+async function readWardsFromShapefile(): Promise<{
   geojson: WardFeatureCollection;
   records: WardRecord[];
 }> {
-  const { WARDS_GEOJSON } = await import(WARDS_SOURCE) as {
-    WARDS_GEOJSON: WardSourceFeatureCollection;
-  };
+  assertSourceExists(WARDS_SOURCE, "wards");
 
-  console.log(`Total ward features in source: ${WARDS_GEOJSON.features.length}`);
+  const source = await shapefile.open(
+    resolve(WARDS_SOURCE, "ward.formatted.shp"),
+    resolve(WARDS_SOURCE, "ward.formatted.dbf")
+  );
 
   const features: WardFeature[] = [];
   const records: WardRecord[] = [];
 
-  for (const f of WARDS_GEOJSON.features) {
-    const wardCode = f.properties.wardcode;
-    if (!wardCode || wardCode === "0") continue;
+  let result = await source.read();
+  while (!result.done) {
+    const props = result.value.properties as WardShapefileProperties;
+    const geometry = result.value.geometry as AnyPolygonGeometry;
 
-    const props = {
-      ward_code: wardCode,
-      ward_name: f.properties.ward,
-      county_code: f.properties.countycode,
-      county_name: f.properties.county,
-      constituency_code: f.properties.constcode,
-      constituency_name: f.properties.const,
-    };
+    if (props.COUNTY_ASS > 0) {
+      const mapped = {
+        ward_code: String(props.COUNTY_ASS),
+        ward_name: props.NAME,
+        county_code: props.COUNTY_COD,
+        county_name: props.COUNTY_NAM,
+        constituency_code: props.CONST_CODE,
+        constituency_name: props.CONSTITUEN,
+      };
 
-    features.push({
-      type: "Feature",
-      properties: props,
-      geometry: f.geometry,
-    });
+      features.push({
+        type: "Feature",
+        properties: mapped,
+        geometry,
+      });
 
-    records.push({ ...props });
+      records.push({ ...mapped });
+    }
+
+    result = await source.read();
   }
 
   features.sort((a, b) => a.properties.ward_code.localeCompare(b.properties.ward_code));
@@ -155,34 +200,30 @@ function writeGeoJSON(filepath: string, data: unknown): void {
 }
 
 async function main(): Promise<void> {
-  console.log("Reading source constituencies GeoJSON...");
-  const rawGeoJSON = readConstituenciesGeoJSON();
-  console.log(`Total features in source: ${rawGeoJSON.features.length}`);
-
-  console.log("Filtering out invalid entries...");
-  const cleanGeoJSON = filterValidConstituencies(rawGeoJSON);
-  console.log(`Valid constituency features: ${cleanGeoJSON.features.length}`);
-
   ensureDir(CONSTITUENCIES_OUT);
   ensureDir(COUNTIES_OUT);
   ensureDir(WARDS_OUT);
 
-  const constituencyRecords = extractConstituencyRecords(cleanGeoJSON);
-  writeJSON(resolve(CONSTITUENCIES_OUT, "constituencies.json"), constituencyRecords);
-  writeGeoJSON(resolve(CONSTITUENCIES_OUT, "constituencies.geojson"), cleanGeoJSON);
-  console.log(`Constituencies: ${constituencyRecords.length} records`);
+  console.log("Reading constituencies from shapefile...");
+  const { geojson: constGeoJSON, records: constRecords } =
+    await readConstituenciesFromShapefile();
+  writeJSON(resolve(CONSTITUENCIES_OUT, "constituencies.json"), constRecords);
+  writeGeoJSON(resolve(CONSTITUENCIES_OUT, "constituencies.geojson"), constGeoJSON);
+  console.log(`Constituencies: ${constRecords.length} records\n`);
 
   console.log("Reading counties from shapefile...");
-  const { geojson: countyGeoJSON, records: countyRecords } = await readCountiesFromShapefile();
+  const { geojson: countyGeoJSON, records: countyRecords } =
+    await readCountiesFromShapefile();
   writeJSON(resolve(COUNTIES_OUT, "counties.json"), countyRecords);
   writeGeoJSON(resolve(COUNTIES_OUT, "counties.geojson"), countyGeoJSON);
-  console.log(`Counties: ${countyRecords.length} records`);
+  console.log(`Counties: ${countyRecords.length} records\n`);
 
-  console.log("Extracting wards...");
-  const { geojson: wardGeoJSON, records: wardRecords } = await extractWards();
+  console.log("Reading wards from shapefile...");
+  const { geojson: wardGeoJSON, records: wardRecords } =
+    await readWardsFromShapefile();
   writeJSON(resolve(WARDS_OUT, "wards.json"), wardRecords);
   writeGeoJSON(resolve(WARDS_OUT, "wards.geojson"), wardGeoJSON);
-  console.log(`Wards: ${wardRecords.length} records`);
+  console.log(`Wards: ${wardRecords.length} records\n`);
 
   console.log("Extraction complete.");
 }

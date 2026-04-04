@@ -62,16 +62,33 @@ export type ConstituencyFeatureCollection = GeoJSONFeatureCollection<AnyPolygonG
 export type CountyFeature = GeoJSONFeature<AnyPolygonGeometry, CountyProperties>;
 export type CountyFeatureCollection = GeoJSONFeatureCollection<AnyPolygonGeometry, CountyProperties>;
 
-export interface WardSourceProperties {
-  id: string;
-  wardcode: string;
-  ward: string;
-  countycode: number;
-  county: string;
-  const: string;
-  constcode: number;
-  Rownum: string;
-  wardcounty: string;
+export interface ConstituencyShapefileProperties {
+  OBJECTID: number;
+  COUNTY_NAM: string;
+  CONST_CODE: number;
+  CONSTITUEN: string;
+  COUNTY_ASS: number;
+  COUNTY_A_1: string | null;
+  REGIST_CEN: number;
+  REGISTRATI: string | null;
+  COUNTY_COD: number;
+  Shape_Leng: number;
+  Shape_Area: number;
+}
+
+export interface WardShapefileProperties {
+  OBJECTID: number;
+  OBJECTID_1: number;
+  CONST_CODE: number;
+  CONSTITUEN: string;
+  COUNTY_COD: number;
+  COUNTY_NAM: string;
+  COUNTY_ASS: number;
+  COUNTY_A_1: string;
+  NAME: string;
+  Shape_Leng: number;
+  Shape_Le_1: number;
+  Shape_Area: number;
 }
 
 export interface WardProperties {
@@ -92,14 +109,5 @@ export interface WardRecord {
   constituency_name: string;
 }
 
-export type WardSourceFeature = GeoJSONFeature<MultiPolygonGeometry, WardSourceProperties>;
-
-export interface WardSourceFeatureCollection {
-  type: "FeatureCollection";
-  name: string;
-  crs: { type: string; properties: { name: string } };
-  features: WardSourceFeature[];
-}
-
-export type WardFeature = GeoJSONFeature<MultiPolygonGeometry, WardProperties>;
-export type WardFeatureCollection = GeoJSONFeatureCollection<MultiPolygonGeometry, WardProperties>;
+export type WardFeature = GeoJSONFeature<AnyPolygonGeometry, WardProperties>;
+export type WardFeatureCollection = GeoJSONFeatureCollection<AnyPolygonGeometry, WardProperties>;
