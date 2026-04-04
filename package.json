@@ -4,21 +4,19 @@
   "type": "module",
   "scripts": {
     "extract-data": "tsx src/data/extract/run.ts",
-
     "pg:generate": "drizzle-kit generate --config pg.drizzle.config.ts",
     "pg:push": "drizzle-kit push --config pg.drizzle.config.ts",
     "pg:studio": "drizzle-kit studio --config pg.drizzle.config.ts",
     "pg:seed": "tsx src/drizzle-pg-postgis/seed/run-pg.ts",
-
     "pglite:generate": "drizzle-kit generate --config pglite.drizzle.config.ts",
     "pglite:generate:custom": "drizzle-kit generate --custom --config pglite.drizzle.config.ts",
     "pglite:migrate": "tsx src/drizzle-pg-postgis/pglite/run-migrations.ts",
     "pglite:studio": "drizzle-kit studio --config pglite.drizzle.config.ts",
     "pglite:seed": "tsx src/drizzle-pg-postgis/seed/run-pglite.ts",
-
+    "d1:generate": "drizzle-kit generate --config d1.drizzle.config.ts",
+    "d1:seed": "tsx src/d1/seed/run-local.ts",
     "sqlite:init": "tsx src/sqlite-spatialite/init_sqlite_db.ts",
     "sqlite:rebuild": "pnpm rebuild better-sqlite3",
-
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage"
@@ -42,6 +40,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.3.1",
+    "@types/shapefile": "^0.6.4",
     "@vitest/coverage-v8": "^3.2.4",
     "dotenv": "^17.3.1",
     "drizzle-kit": "^0.31.4",

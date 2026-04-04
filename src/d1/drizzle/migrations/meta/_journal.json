@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1775290449341,
+      "tag": "0000_magical_rhodey",
+      "breakpoints": true
+    }
+  ]
+}

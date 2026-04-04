@@ -1,3 +1,4 @@
 node_modules
 src/data/.pglite
+src/data/d1-local.db
 memory
