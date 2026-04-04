@@ -39,7 +39,7 @@ export async function createWardUpdatesTable(db: Database.Database) {
   try {
     // Create single kenya_ward_updates table with version number and data array
     db.exec(`
-      CREATE TABLE IF NOT EXISTS kenya_ward_updates (
+      CREATE TABLE IF NOT EXISTS ward_updates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         version INTEGER NOT NULL,
         data TEXT NOT NULL, -- JSON array of ward update objects
@@ -54,8 +54,8 @@ export async function createWardUpdatesTable(db: Database.Database) {
 
     // Create indexes for better query performance
     db.exec(`
-      CREATE INDEX IF NOT EXISTS idx_kenya_ward_updates_version ON kenya_ward_updates(version);
-      CREATE INDEX IF NOT EXISTS idx_kenya_ward_updates_created_at ON kenya_ward_updates(created_at);
+      CREATE INDEX IF NOT EXISTS idx_ward_updates_version ON ward_updates(version);
+      CREATE INDEX IF NOT EXISTS idx_ward_updates_created_at ON ward_updates(created_at);
     `);
 
     setupLog("✅ Ward updates indexes created successfully.");
@@ -63,10 +63,10 @@ export async function createWardUpdatesTable(db: Database.Database) {
     // Create trigger to automatically update updated_at
     db.exec(`
       CREATE TRIGGER IF NOT EXISTS update_ward_updates_timestamp
-      AFTER UPDATE ON kenya_ward_updates
+      AFTER UPDATE ON ward_updates
       FOR EACH ROW
       BEGIN
-        UPDATE kenya_ward_updates SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
+        UPDATE ward_updates SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
       END;
     `);
 

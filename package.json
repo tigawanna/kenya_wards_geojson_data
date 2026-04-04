@@ -3,30 +3,25 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "db:generate:pg": "drizzle-kit generate --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
-    "db:migrate:pg": "drizzle-kit migrate --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
-    "db:push:pg": "drizzle-kit push --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
-    "db:studio:pg": "drizzle-kit studio --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
-    "db:check:pg": "drizzle-kit check --config src/drizzle-pg-postgis/pg/drizzle.config.ts",
+    "extract-data": "tsx src/data/extract/run.ts",
+
+    "pg:generate": "drizzle-kit generate --config pg.drizzle.config.ts",
+    "pg:push": "drizzle-kit push --config pg.drizzle.config.ts",
+    "pg:studio": "drizzle-kit studio --config pg.drizzle.config.ts",
+    "pg:seed": "tsx src/drizzle-pg-postgis/seed/run-pg.ts",
+
     "pglite:generate": "drizzle-kit generate --config pglite.drizzle.config.ts",
     "pglite:generate:custom": "drizzle-kit generate --custom --config pglite.drizzle.config.ts",
     "pglite:migrate": "tsx src/drizzle-pg-postgis/pglite/run-migrations.ts",
-    "pglite:push": "drizzle-kit push --config pglite.drizzle.config.ts",
     "pglite:studio": "drizzle-kit studio --config pglite.drizzle.config.ts",
-    "pglite:check": "drizzle-kit check --config pglite.drizzle.config.ts",
-    "db:generate:pglite": "npm run pglite:generate",
-    "db:migrate:pglite": "npm run pglite:migrate",
-    "db:push:pglite": "npm run pglite:push",
-    "db:studio:pglite": "npm run pglite:studio",
-    "db:check:pglite": "npm run pglite:check",
-    "init-sqlite": "vitest run && tsx src/sqlite-spatialite/init_sqlite_db.ts",
+    "pglite:seed": "tsx src/drizzle-pg-postgis/seed/run-pglite.ts",
+
+    "sqlite:init": "tsx src/sqlite-spatialite/init_sqlite_db.ts",
+    "sqlite:rebuild": "pnpm rebuild better-sqlite3",
+
     "test": "vitest",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "rebuild-sqlite": "pnpm rebuild better-sqlite3",
-    "extract-data": "tsx src/data/extract/run.ts",
-    "db:seed": "tsx src/drizzle-pg-postgis/seed/run-pglite.ts",
-    "db:seed:pg": "tsx src/drizzle-pg-postgis/seed/run-pg.ts"
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.4.2",

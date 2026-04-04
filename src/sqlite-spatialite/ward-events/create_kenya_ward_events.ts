@@ -5,7 +5,7 @@ export async function createWardEventsTable(db: Database.Database) {
 
   try {
     db.exec(`
-      CREATE TABLE IF NOT EXISTS kenya_ward_events (
+      CREATE TABLE IF NOT EXISTS ward_events (
         id TEXT PRIMARY KEY,
         trigger_by TEXT CHECK(trigger_by IN ('REPLAY', 'TRIGGER')),
         event_type TEXT NOT NULL CHECK(event_type IN ('INSERT', 'UPDATE', 'DELETE')),
@@ -28,10 +28,10 @@ export async function createWardEventsTable(db: Database.Database) {
 
     // Create indexes for better query performance
     db.exec(`
-      CREATE INDEX IF NOT EXISTS idx_ward_events_sync_status ON kenya_ward_events(sync_status);
-      CREATE INDEX IF NOT EXISTS idx_ward_events_timestamp ON kenya_ward_events(timestamp);
-      CREATE INDEX IF NOT EXISTS idx_ward_events_ward_id ON kenya_ward_events(ward_id);
-      CREATE INDEX IF NOT EXISTS idx_ward_events_event_type ON kenya_ward_events(event_type);
+      CREATE INDEX IF NOT EXISTS idx_ward_events_sync_status ON ward_events(sync_status);
+      CREATE INDEX IF NOT EXISTS idx_ward_events_timestamp ON ward_events(timestamp);
+      CREATE INDEX IF NOT EXISTS idx_ward_events_ward_id ON ward_events(ward_id);
+      CREATE INDEX IF NOT EXISTS idx_ward_events_event_type ON ward_events(event_type);
     `);
 
     setupLog("\n✅ Indexes created successfully.");
@@ -39,10 +39,10 @@ export async function createWardEventsTable(db: Database.Database) {
     // Create trigger to automatically update updated_at
     db.exec(`
       CREATE TRIGGER IF NOT EXISTS update_ward_events_timestamp
-      AFTER UPDATE ON kenya_ward_events
+      AFTER UPDATE ON ward_events
       FOR EACH ROW
       BEGIN
-        UPDATE kenya_ward_events SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
+        UPDATE ward_events SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
       END;
     `);
 

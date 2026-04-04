@@ -1,47 +1,81 @@
-import { sqliteTable, integer, text, blob, real } from "drizzle-orm/sqlite-core";
-import { type InferSelectModel, sql } from "drizzle-orm";
+import { sqliteTable, integer, text, real } from "drizzle-orm/sqlite-core";
+import { type InferSelectModel, sql, relations } from "drizzle-orm";
 import { multiPolygon } from "./custom-spatialite-types.js";
 
-export const kenyaWards = sqliteTable("kenya_wards", {
+export const counties = sqliteTable("counties", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  wardCode: text("ward_code"),
-  ward: text("ward").notNull(),
-  county: text("county").notNull(),
-  countyCode: integer("county_code"),
-  subCounty: text("sub_county"),
-  constituency: text("constituency").notNull(),
-  constituencyCode: integer("constituency_code"),
+  countyCode: integer("county_code").notNull().unique(),
+  countyName: text("county_name").notNull(),
+  geom: multiPolygon("geom"),
+});
 
-  // ✅ Use REAL for bounding box — matches SQLite column type
+export const constituencies = sqliteTable("constituencies", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  constituencyCode: integer("constituency_code").notNull().unique(),
+  constituencyName: text("constituency_name").notNull(),
+  countyCode: integer("county_code")
+    .notNull()
+    .references(() => counties.countyCode),
+  geom: multiPolygon("geom"),
+});
+
+export const wards = sqliteTable("wards", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  wardCode: text("ward_code").notNull().unique(),
+  wardName: text("ward_name").notNull(),
+  constituencyCode: integer("constituency_code")
+    .notNull()
+    .references(() => constituencies.constituencyCode),
+  countyCode: integer("county_code")
+    .notNull()
+    .references(() => counties.countyCode),
   minX: real("minx"),
   minY: real("miny"),
   maxX: real("maxx"),
   maxY: real("maxy"),
-
-  // ✅ Use BLOB for geometry — Spatialite stores WKB as BLOB
-  geom: multiPolygon("geom"), // ← this is correct for WKB geometry
+  geom: multiPolygon("geom"),
 });
 
-// export const country = sqliteTable("kenya_country", {
-//   id: integer("id").primaryKey({ autoIncrement: true }),
-//   shapeName: text("shape_name").notNull(),
-//   shapeIso: text("shape_iso").notNull(),
-//   shapeId: text("shape_id"),
-//   shapeGroup: text("shape_group"),
-//   shapeType: text("shape_type"),
-//   geom: multiPolygon("geom"), // ← WKB geometry for country borders
-// });
+export const governors = sqliteTable("governors", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  countyCode: integer("county_code")
+    .notNull()
+    .references(() => counties.countyCode),
+  party: text("party"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
 
-export const wardEvents = sqliteTable("kenya_ward_events", {
+export const mps = sqliteTable("mps", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  constituencyCode: integer("constituency_code")
+    .notNull()
+    .references(() => constituencies.constituencyCode),
+  party: text("party"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
+
+export const mcas = sqliteTable("mcas", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  wardCode: text("ward_code")
+    .notNull()
+    .references(() => wards.wardCode),
+  party: text("party"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
+
+export const wardEvents = sqliteTable("ward_events", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  eventSource: text("trigger_by", { enum: ["REPLAY", "TRIGGER"] }), // Identifies which client triggered the event
+  eventSource: text("trigger_by", { enum: ["REPLAY", "TRIGGER"] }),
   eventType: text("event_type", { enum: ["INSERT", "UPDATE", "DELETE"] }).notNull(),
-  wardId: integer("ward_id"), // NULL for INSERT events (before ID assigned)
-  wardCode: text("ward_code"), // For tracking even when ID changes
-  oldData: text("old_data"), // JSON of previous row data (NULL for INSERT)
-  newData: text("new_data"), // JSON of new row data (NULL for DELETE)
+  wardId: integer("ward_id"),
+  wardCode: text("ward_code"),
+  oldData: text("old_data"),
+  newData: text("new_data"),
   timestamp: text("timestamp")
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
@@ -51,7 +85,7 @@ export const wardEvents = sqliteTable("kenya_ward_events", {
   syncAttempts: integer("sync_attempts").notNull().default(0),
   lastSyncAttempt: text("last_sync_attempt"),
   errorMessage: text("error_message"),
-  clientId: text("client_id"), // Identifies which client created the event
+  clientId: text("client_id"),
   createdAt: text("created_at")
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
@@ -60,31 +94,79 @@ export const wardEvents = sqliteTable("kenya_ward_events", {
     .default(sql`CURRENT_TIMESTAMP`),
 });
 
-
-// Drizzle table schema with custom type for data array
-export const wardUpdates = sqliteTable("kenya_ward_updates", {
+export const wardUpdates = sqliteTable("ward_updates", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   version: integer("version").notNull(),
-  data: text("data").$type<WardUpdateData[]>().notNull(), // Custom type for JSON array
+  data: text("data").$type<WardUpdateData[]>().notNull(),
   createdAt: text("created_at")
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at")
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),  
+    .default(sql`CURRENT_TIMESTAMP`),
   createdBy: text("created_by"),
   description: text("description"),
 });
 
+export const countiesRelations = relations(counties, ({ many }) => ({
+  constituencies: many(constituencies),
+  wards: many(wards),
+  governors: many(governors),
+}));
+
+export const constituenciesRelations = relations(constituencies, ({ one, many }) => ({
+  county: one(counties, {
+    fields: [constituencies.countyCode],
+    references: [counties.countyCode],
+  }),
+  wards: many(wards),
+  mps: many(mps),
+}));
+
+export const wardsRelations = relations(wards, ({ one, many }) => ({
+  constituency: one(constituencies, {
+    fields: [wards.constituencyCode],
+    references: [constituencies.constituencyCode],
+  }),
+  county: one(counties, {
+    fields: [wards.countyCode],
+    references: [counties.countyCode],
+  }),
+  mcas: many(mcas),
+}));
+
+export const governorsRelations = relations(governors, ({ one }) => ({
+  county: one(counties, {
+    fields: [governors.countyCode],
+    references: [counties.countyCode],
+  }),
+}));
+
+export const mpsRelations = relations(mps, ({ one }) => ({
+  constituency: one(constituencies, {
+    fields: [mps.constituencyCode],
+    references: [constituencies.constituencyCode],
+  }),
+}));
+
+export const mcasRelations = relations(mcas, ({ one }) => ({
+  ward: one(wards, {
+    fields: [mcas.wardCode],
+    references: [wards.wardCode],
+  }),
+}));
+
 export interface WardUpdateData {
-  id: number; // ward id
-  data: Partial<KenyaWardsSelect>; // partial object of updated row
-  event: 'create' | 'update' | 'delete';
+  id: number;
+  data: Partial<WardsSelect>;
+  event: "create" | "update" | "delete";
 }
 
-
-// Infer the select types
-// export type CountrySelect = InferSelectModel<typeof country>;
-export type KenyaWardsSelect = InferSelectModel<typeof kenyaWards>;
+export type CountiesSelect = InferSelectModel<typeof counties>;
+export type ConstituenciesSelect = InferSelectModel<typeof constituencies>;
+export type WardsSelect = InferSelectModel<typeof wards>;
+export type GovernorsSelect = InferSelectModel<typeof governors>;
+export type MpsSelect = InferSelectModel<typeof mps>;
+export type McasSelect = InferSelectModel<typeof mcas>;
 export type WardEventsSelect = InferSelectModel<typeof wardEvents>;
 export type WardUpdatesSelect = InferSelectModel<typeof wardUpdates>;
