@@ -1,6 +1,6 @@
 # Kenya Geospatial Data
 
-Kenya administrative boundary data (counties, constituencies, wards) with PostGIS geometry support via Drizzle ORM. Targets PostgreSQL, PGlite (in-browser WASM Postgres), and Cloudflare D1.
+Kenya administrative boundary data (counties, constituencies, wards) with PostGIS and SpatiaLite geometry support via Drizzle ORM. Targets PostgreSQL, PGlite (in-browser WASM Postgres), Cloudflare D1, and SQLite/SpatiaLite.
 
 **Data source:** [Kenya Elections — Humanitarian Data Exchange](https://data.humdata.org/dataset/kenya-elections)
 
@@ -35,11 +35,14 @@ PG schema (`src/schema/pg.ts`) uses `geometry(MultiPolygon, 4326)` via a Drizzle
 
 D1 schema (`src/schema/d1.ts`) mirrors PG exactly but stores geometry as `text` (GeoJSON string). This means pulling rows from D1 into PGlite requires only `ST_GeomFromGeoJSON(text)` — no hacks, the data feels native to PostGIS.
 
+SpatiaLite schema (`src/schema/spatialite.ts`) mirrors PG table and column names but stores geometry as `BLOB` (SpatiaLite's native binary format). Table creation and geometry column registration are handled via raw SQL using `AddGeometryColumn` and `CreateSpatialIndex`, while the Drizzle schema provides type safety for non-spatial queries.
+
 ## Prerequisites
 
 - **Node.js** >= 18
 - **pnpm** (see `packageManager` in package.json)
 - **PostgreSQL** with PostGIS extension (for PG target)
+- **libspatialite** (`mod_spatialite`) for the SpatiaLite target
 
 ```bash
 pnpm install
@@ -52,6 +55,8 @@ Create a `.env` file:
 ```env
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/mzalendo
 PGLITE_DATA_URL=./src/data/.pglite
+SPATIALITE_DB_PATH=./src/data/spatialite.db   # optional, defaults to src/data/spatialite.db
+SPATIALITE_PATH=mod_spatialite                # optional, full path if not on library path
 ```
 
 ## Quick start
@@ -117,6 +122,40 @@ pnpm d1:seed        # Seed the local D1 database
 pnpm d1:export      # Export as SQL for wrangler d1 execute
 ```
 
+---
+
+### SQLite / SpatiaLite (local, native spatial)
+
+Uses `better-sqlite3` with the `mod_spatialite` extension. Geometry is stored as SpatiaLite binary blobs with spatial indexes — full spatial query support (`ST_Contains`, `ST_Distance`, etc.) without needing a Postgres server.
+
+**Install SpatiaLite** (if not already):
+
+```bash
+# Ubuntu / Debian
+sudo apt install libsqlite3-mod-spatialite
+
+# macOS (Homebrew)
+brew install libspatialite
+
+# Arch
+sudo pacman -S libspatialite
+```
+
+If `mod_spatialite` is not on the default library path, set `SPATIALITE_PATH` to the full path of the shared object (e.g. `SPATIALITE_PATH=/usr/lib/x86_64-linux-gnu/mod_spatialite.so`).
+
+```bash
+pnpm spatialite:seed      # Create DB, init tables, seed all data
+pnpm spatialite:rebuild   # Rebuild better-sqlite3 native addon (if needed)
+```
+
+The seed script creates `src/data/spatialite.db`, initializes SpatiaLite metadata (`InitSpatialMetaData`), creates tables with geometry columns registered via `AddGeometryColumn`, builds spatial indexes via `CreateSpatialIndex`, and inserts all boundary data using `SetSRID(GeomFromGeoJSON(...), 4326)`.
+
+To verify the seed:
+
+```bash
+npx tsx src/seed/verify-spatialite.ts
+```
+
 ## D1 → PGlite data flow
 
 D1 has no spatial functions, so geometry is stored as plain GeoJSON text. When pulling rows into PGlite for spatial queries in the browser:
@@ -149,7 +188,8 @@ src/
 │
 ├── schema/
 │   ├── pg.ts                     # PostGIS schema (kenya_* tables + relations)
-│   └── d1.ts                     # D1/SQLite schema (mirrors PG, text geometry)
+│   ├── d1.ts                     # D1/SQLite schema (mirrors PG, text geometry)
+│   └── spatialite.ts             # SpatiaLite schema (mirrors PG, BLOB geometry)
 │
 ├── db/
 │   ├── pg.ts                     # node-postgres Drizzle client
@@ -161,9 +201,17 @@ src/
 │   ├── helpers.ts                # Shared: readGeoJSON, toMultiPolygon, batchInsert
 │   ├── pg/                       # PG seed (counties → constituencies → wards)
 │   ├── d1/                       # D1 seed (same flow, text geometry)
+│   ├── spatialite/               # SpatiaLite seed (native binary geometry)
+│   │   ├── init-tables.ts        # Raw SQL table creation + AddGeometryColumn
+│   │   ├── run.ts                # Seed orchestrator
+│   │   ├── seed-counties.ts
+│   │   ├── seed-constituencies.ts
+│   │   └── seed-wards.ts
 │   ├── run-pg.ts                 # Entry: seed node-postgres
 │   ├── run-pglite.ts             # Entry: seed PGlite
 │   ├── run-d1-local.ts           # Entry: seed local D1
+│   ├── run-spatialite.ts         # Entry: seed SpatiaLite
+│   ├── verify-spatialite.ts      # Sanity checks against SpatiaLite DB
 │   └── export-sql.ts             # Export D1 data as SQL for wrangler deploy
 │
 └── drizzle/
@@ -189,6 +237,8 @@ src/
 | `pnpm d1:generate`        | Generate D1 migration SQL                            |
 | `pnpm d1:seed`            | Seed local D1 SQLite database                        |
 | `pnpm d1:export`          | Export D1 data as SQL for wrangler deploy             |
+| `pnpm spatialite:seed`    | Create and seed SpatiaLite database                  |
+| `pnpm spatialite:rebuild` | Rebuild better-sqlite3 native addon                  |
 | `pnpm test`               | Run tests in watch mode                              |
 | `pnpm test:run`           | Run tests once                                       |
 | `pnpm test:coverage`      | Run tests with coverage                              |
@@ -235,6 +285,50 @@ LIMIT 3;
 ```
 
 If wards are in the wrong CRS, distance values will be wildly off (millions of meters) and containment checks will return zero rows.
+
+## Verify seed — SpatiaLite sanity checks
+
+Run the verification script:
+
+```bash
+npx tsx src/seed/verify-spatialite.ts
+```
+
+Or manually via the `sqlite3` CLI with SpatiaLite loaded:
+
+```bash
+sqlite3 src/data/spatialite.db
+```
+
+```sql
+.load mod_spatialite
+
+-- Row counts
+SELECT 'counties' AS t, count(*) AS c FROM kenya_counties
+UNION ALL SELECT 'constituencies', count(*) FROM kenya_constituencies
+UNION ALL SELECT 'wards', count(*) FROM kenya_wards;
+
+-- Nairobi CBD → nearest wards (geodesic distance in meters)
+SELECT w.ward_code, w.name AS ward, c.name AS constituency, co.name AS county,
+  CAST(ST_Distance(w.geometry, MakePoint(36.817223, -1.286389, 4326), 1) AS INTEGER) AS distance_m
+FROM kenya_wards w
+JOIN kenya_constituencies c ON c.id = w.constituency_id
+JOIN kenya_counties co ON co.id = c.county_id
+WHERE ST_Distance(w.geometry, MakePoint(36.817223, -1.286389, 4326), 1) < 2000
+ORDER BY distance_m
+LIMIT 3;
+
+-- Containment check
+SELECT w.ward_code, w.name AS ward
+FROM kenya_wards w
+WHERE ST_Contains(w.geometry, MakePoint(36.817223, -1.286389, 4326));
+
+-- GeoJSON export
+SELECT name, AsGeoJSON(geometry) AS geojson
+FROM kenya_wards WHERE ward_code = '1439';
+```
+
+SpatiaLite uses `MakePoint(lng, lat, srid)` instead of PostGIS's `ST_SetSRID(ST_MakePoint(...), ...)`. The third argument to `ST_Distance` (`1`) enables geodesic distance in meters on the WGS84 ellipsoid.
 
 ## Spatial queries with Drizzle
 
@@ -303,6 +397,87 @@ FROM kenya_wards
 ORDER BY distance_m
 LIMIT 5;
 ```
+
+## SpatiaLite spatial queries (raw SQL via better-sqlite3)
+
+SpatiaLite uses slightly different function names than PostGIS. Since geometry is stored as native SpatiaLite binary (not text), spatial indexes and functions work out of the box.
+
+### Nearest wards
+
+```typescript
+import Database from "better-sqlite3";
+
+const sqlite = new Database("src/data/spatialite.db");
+sqlite.loadExtension("mod_spatialite");
+
+interface WardResult {
+  ward_code: string;
+  ward: string;
+  constituency: string;
+  county: string;
+  distance_m: number;
+}
+
+const lng = 36.8219;
+const lat = -1.2921;
+
+const nearest = sqlite
+  .prepare(
+    `SELECT w.ward_code, w.name AS ward, c.name AS constituency, co.name AS county,
+       CAST(ST_Distance(w.geometry, MakePoint(?, ?, 4326), 1) AS INTEGER) AS distance_m
+     FROM kenya_wards w
+     JOIN kenya_constituencies c ON c.id = w.constituency_id
+     JOIN kenya_counties co ON co.id = c.county_id
+     WHERE ST_Distance(w.geometry, MakePoint(?, ?, 4326), 1) < 5000
+     ORDER BY distance_m
+     LIMIT 5`,
+  )
+  .all(lng, lat, lng, lat) as WardResult[];
+```
+
+### Containment check
+
+```typescript
+interface ContainmentResult {
+  ward_code: string;
+  ward: string;
+}
+
+const containing = sqlite
+  .prepare(
+    `SELECT w.ward_code, w.name AS ward
+     FROM kenya_wards w
+     WHERE ST_Contains(w.geometry, MakePoint(?, ?, 4326))`,
+  )
+  .all(lng, lat) as ContainmentResult[];
+```
+
+### GeoJSON export
+
+```typescript
+interface GeoJsonResult {
+  name: string;
+  geojson: string;
+}
+
+const row = sqlite
+  .prepare(
+    `SELECT name, AsGeoJSON(geometry) AS geojson FROM kenya_counties WHERE code = 47`,
+  )
+  .get() as GeoJsonResult | undefined;
+```
+
+### Key differences from PostGIS
+
+| PostGIS                                          | SpatiaLite                              |
+|--------------------------------------------------|-----------------------------------------|
+| `ST_SetSRID(ST_MakePoint(lng, lat), 4326)`       | `MakePoint(lng, lat, 4326)`             |
+| `ST_GeomFromGeoJSON(text)`                        | `GeomFromGeoJSON(text)`                 |
+| `ST_AsGeoJSON(geom)`                              | `AsGeoJSON(geom)`                       |
+| `ST_Distance(geom::geography, point::geography)`  | `ST_Distance(geom, point, 1)`           |
+| Geometry stored as PostGIS binary (via WKB)       | Geometry stored as SpatiaLite BLOB      |
+
+The `1` flag on `ST_Distance` switches from planar to geodesic (ellipsoidal) distance in meters, equivalent to the PostGIS `::geography` cast.
 
 ## Drizzle relational queries
 
