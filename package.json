@@ -17,6 +17,8 @@
     "d1:generate": "drizzle-kit generate --config d1.drizzle.config.ts",
     "d1:seed": "tsx src/seed/run-d1-local.ts",
     "d1:export": "tsx src/seed/export-sql.ts",
+    "spatialite:seed": "tsx src/seed/run-spatialite.ts",
+    "spatialite:rebuild": "pnpm rebuild better-sqlite3",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage"
