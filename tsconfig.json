@@ -48,6 +48,6 @@
       "@tests/*": ["./tests/*"]
     }
   },
-  "include": ["src", "tests", "pglite.drizzle.config.ts", "pg.drizzle.config.ts", "d1.drizzle.config.ts"],
+  "include": ["src", "tests", "drizzle.pg.config.ts", "drizzle.pglite.config.ts", "drizzle.d1.config.ts"],
   "exclude": ["node_modules"]
 }
