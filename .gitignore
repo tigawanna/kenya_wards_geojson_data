@@ -13,5 +13,6 @@ src/data/wards_geojson.ts
 src/data/kenya-borders.geojson
 src/data/sub_county.ts
 src/data/mock-coordinates.ts
+src/data/d1-seed.sql
 
 .env

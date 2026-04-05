@@ -29,6 +29,44 @@ const CONSTITUENCIES_OUT = resolve(__dirname, "../constituencies");
 const COUNTIES_OUT = resolve(__dirname, "../counties");
 const WARDS_OUT = resolve(__dirname, "../wards");
 
+const COORD_PRECISION = 6;
+const MERCATOR_MAX = 20037508.342789244;
+
+function mercatorToWgs84(x: number, y: number): [number, number] {
+  const lng = (x / MERCATOR_MAX) * 180;
+  const lat =
+    (180 / Math.PI) *
+    (2 * Math.atan(Math.exp((y / MERCATOR_MAX) * Math.PI)) - Math.PI / 2);
+  return [lng, lat];
+}
+
+function reprojectFromMercator(
+  geometry: AnyPolygonGeometry,
+): AnyPolygonGeometry {
+  if (geometry.type === "Polygon") {
+    return {
+      type: "Polygon",
+      coordinates: geometry.coordinates.map((ring) =>
+        ring.map((coord) => {
+          const [lng, lat] = mercatorToWgs84(coord[0]!, coord[1]!);
+          return [lng, lat];
+        }),
+      ),
+    };
+  }
+  return {
+    type: "MultiPolygon",
+    coordinates: geometry.coordinates.map((polygon) =>
+      polygon.map((ring) =>
+        ring.map((coord) => {
+          const [lng, lat] = mercatorToWgs84(coord[0]!, coord[1]!);
+          return [lng, lat];
+        }),
+      ),
+    ),
+  };
+}
+
 function ensureDir(dir: string): void {
   mkdirSync(dir, { recursive: true });
 }
@@ -39,6 +77,29 @@ function assertSourceExists(dir: string, label: string): void {
       `Source directory not found: ${dir}\nRun "pnpm download-source" first to fetch the ${label} data.`
     );
   }
+}
+
+function roundCoord(n: number): number {
+  return Math.round(n * 1e6) / 1e6;
+}
+
+function roundCoordinates(geometry: AnyPolygonGeometry): AnyPolygonGeometry {
+  if (geometry.type === "Polygon") {
+    return {
+      type: "Polygon",
+      coordinates: geometry.coordinates.map((ring) =>
+        ring.map((coord) => [roundCoord(coord[0]!), roundCoord(coord[1]!)])
+      ),
+    };
+  }
+  return {
+    type: "MultiPolygon",
+    coordinates: geometry.coordinates.map((polygon) =>
+      polygon.map((ring) =>
+        ring.map((coord) => [roundCoord(coord[0]!), roundCoord(coord[1]!)])
+      )
+    ),
+  };
 }
 
 async function readConstituenciesFromShapefile(): Promise<{
@@ -69,7 +130,7 @@ async function readConstituenciesFromShapefile(): Promise<{
           county_name: props.COUNTY_NAM,
           county_code: props.COUNTY_COD,
         },
-        geometry,
+        geometry: roundCoordinates(geometry),
       });
 
       records.push({
@@ -118,7 +179,7 @@ async function readCountiesFromShapefile(): Promise<{
           county_code: props.COUNTY_COD,
           county_name: props.COUNTY_NAM,
         },
-        geometry,
+        geometry: roundCoordinates(geometry),
       });
 
       records.push({
@@ -146,8 +207,8 @@ async function readWardsFromShapefile(): Promise<{
   assertSourceExists(WARDS_SOURCE, "wards");
 
   const source = await shapefile.open(
-    resolve(WARDS_SOURCE, "ward.formatted.shp"),
-    resolve(WARDS_SOURCE, "ward.formatted.dbf")
+    resolve(WARDS_SOURCE, "ward.results.formatted.shp"),
+    resolve(WARDS_SOURCE, "ward.results.formatted.dbf")
   );
 
   const features: WardFeature[] = [];
@@ -171,7 +232,7 @@ async function readWardsFromShapefile(): Promise<{
       features.push({
         type: "Feature",
         properties: mapped,
-        geometry,
+        geometry: roundCoordinates(reprojectFromMercator(geometry)),
       });
 
       records.push({ ...mapped });
