@@ -29,7 +29,7 @@
     "@neondatabase/serverless": "^1.0.2",
     "@types/better-sqlite3": "^7.6.13",
     "better-sqlite3": "^12.2.0",
-    "drizzle-orm": "0.44.5",
+    "drizzle-orm": "0.45.2",
     "drizzle-query-logger": "^1.1.0",
     "pg": "^8.20.0",
     "shapefile": "^0.6.6",
@@ -37,7 +37,7 @@
   },
   "pnpm": {
     "overrides": {
-      "drizzle-orm": "0.44.5"
+      "drizzle-orm": "0.45.2"
     }
   },
   "devDependencies": {
